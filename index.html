@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101823">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -25,7 +25,7 @@
 <header class="top"><div class="brand"><div class="logo">IS</div><div><h1>IRON SIEGE</h1><small>AURA // PHÒNG TUYẾN 01</small></div></div><div class="stats"><div class="stat money"><span>VÀNG</span><strong id="gold">220</strong></div><div class="stat life"><span>CĂN CỨ</span><strong id="hp">20</strong></div><div class="stat"><span>ĐỢT</span><strong id="wave">0/15</strong></div><div class="stat"><span>HẠ GỤC</span><strong id="kills">0</strong></div></div><div class="top-actions"><button id="sound" aria-label="Bật hoặc tắt âm thanh">Âm: Tắt</button><button id="help" aria-label="Hướng dẫn">?</button><button id="reset" aria-label="Chơi lại">↻</button></div></header>
 <div class="layout"><div class="board"><canvas id="field" width="900" height="480" aria-label="Bản đồ phòng thủ, chạm ô tròn để xây hoặc chọn trụ"></canvas><div class="board-tag">AURA / A-01 / TUYẾN PHÒNG THỦ</div><div class="toast" id="toast" role="status"></div></div>
 <aside class="panel"><div class="section">01 / KHO VŨ KHÍ</div><div class="tower-list" id="towerList"><button class="tower chosen" data-type="gun"><span class="symbol" style="color:#63e6be">◎</span><span class="desc"><b>Liên thanh</b><small>Bắn nhanh · đơn mục tiêu</small></span><span class="price">70 G</span></button><button class="tower" data-type="cannon"><span class="symbol" style="color:#ffc079">✹</span><span class="desc"><b>Pháo nổ</b><small>Sát thương lan</small></span><span class="price">110 G</span></button><button class="tower" data-type="tesla"><span class="symbol" style="color:#88c4ff">ϟ</span><span class="desc"><b>Tesla</b><small>Làm chậm mục tiêu</small></span><span class="price">100 G</span></button></div><div class="section">02 / TRỤ & THÔNG TIN</div><div class="details" id="details"></div><div class="status"><span id="phase">Chuẩn bị phòng thủ</span><span id="left">15 đợt</span></div><div class="bar"><i id="progress"></i></div><div class="control"><button class="primary" id="start">Bắt đầu đợt 1 ▶</button><button class="speed" id="speed">1×</button></div></aside></div>
-<footer class="foot"><span>Chạm loại trụ rồi chạm ô tròn · Lưu tự động giữa các đợt</span><span>IRON SIEGE / v3.0 AURA · Offline PWA</span></footer>
+<footer class="foot"><span>Chạm loại trụ rồi chạm ô tròn · Lưu tự động giữa các đợt</span><span>IRON SIEGE / v3.0.2 AURA · Offline PWA</span></footer>
 </main>
 <div class="overlay" id="overlay" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="buttons" id="modalButtons"></div></div></div>
 <script>
@@ -161,7 +161,7 @@ function paintV(c,type,ang=0,level=1,kick=0,clock=0){let accent=types[type].colo
  else{rectV(c,-15,-14,30,28,m,'#b7bd9b');rectV(c,-10,-9,20,18,'#343d32',accent);for(let j=-1;j<=1;j++){rectV(c,j*7-1,-17,2,15,'#b9bfa5');diskV(c,j*7,-17,2,accent)}rectV(c,-7,1,14,5,'#171e19');for(let j=-1;j<=1;j++)diskV(c,j*5,3,1.3,accent)}c.restore()}
 $('towerList').replaceChildren();for(const type of orderV2){const b=types[type],el=document.createElement('button'),ic=document.createElement('canvas');el.className='tower';el.dataset.type=type;el.title=b.tip;el.setAttribute('aria-label',namesV2[type]+' '+b.cost+' vàng - '+b.tip);ic.className='weaponIcon';ic.width=96;ic.height=76;let c=ic.getContext('2d');c.translate(43,38);c.scale(1.25,1.25);paintV(c,type,-.55,1,0,.5);el.append(ic);let info=document.createElement('span');info.className='desc';info.innerHTML='<b>'+namesV2[type]+'</b>';el.append(info);let price=document.createElement('span');price.className='price';price.textContent=b.cost+' G';el.append(price);el.onclick=()=>{selection=type;selectedPad=-1;updateUI();beep(430,.045,.08)};$('towerList').append(el)}const headV=document.querySelector('.panel .section');headV.textContent='KHO VŨ KHÍ ↔';headV.append(auraButton);try{auraVisible=localStorage.getItem('iron-siege-v2-aura-visible')==='1'}catch(e){auraVisible=false}auraButtonSync=function(){auraButton.textContent='AURA · '+(auraVisible?'TẤT CẢ':'TRỤ CHỌN');auraButton.setAttribute('aria-pressed',String(auraVisible))};auraButtonSync();
 // Compact battlefield viewport: rotate the map in portrait, keeping precise hit testing.
-let portraitV=false;function resizeV(){portraitV=innerHeight>innerWidth;let w=portraitV?600:W,h=portraitV?W:H;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}}window.addEventListener('resize',resizeV);window.addEventListener('orientationchange',resizeV);resizeV();canvas.addEventListener('pointerup',e=>{e.stopImmediatePropagation();if(e.isPrimary===false||(e.button!==undefined&&e.button!==0))return;let r=canvas.getBoundingClientRect(),scale=Math.min(r.width/canvas.width,r.height/canvas.height);if(!scale)return;let u=(e.clientX-r.left-(r.width-canvas.width*scale)/2)/scale,v=(e.clientY-r.top-(r.height-canvas.height*scale)/2)/scale;if(u<0||v<0||u>canvas.width||v>canvas.height)return;let x=portraitV?v:u,y=portraitV?(600-u)/1.25:v;let best=-1,min=34;pads.forEach((p,i)=>{let d=Math.hypot(x-p[0],y-p[1]);if(d<min){min=d;best=i}});if(best>=0){selectedPad=best;updateUI()}else{selectedPad=-1;updateUI()}},{capture:true});
+let portraitV=false;function resizeV(){portraitV=typeof window.matchMedia==='function'?window.matchMedia('(orientation: portrait)').matches:innerHeight>innerWidth;let w=portraitV?600:W,h=portraitV?W:H;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}}window.addEventListener('resize',resizeV);window.addEventListener('orientationchange',resizeV);resizeV();canvas.addEventListener('pointerup',e=>{e.stopImmediatePropagation();if(e.isPrimary===false||(e.button!==undefined&&e.button!==0))return;let r=canvas.getBoundingClientRect(),scale=Math.min(r.width/canvas.width,r.height/canvas.height);if(!scale)return;let u=(e.clientX-r.left-(r.width-canvas.width*scale)/2)/scale,v=(e.clientY-r.top-(r.height-canvas.height*scale)/2)/scale;if(u<0||v<0||u>canvas.width||v>canvas.height)return;let x=portraitV?v:u,y=portraitV?(600-u)/1.25:v;let best=-1,min=34;pads.forEach((p,i)=>{let d=Math.hypot(x-p[0],y-p[1]);if(d<min){min=d;best=i}});if(best>=0){selectedPad=best;updateUI()}else{selectedPad=-1;updateUI()}},{capture:true});
 // Detailed terrain is baked once, with original industrial geometry.
 function distanceRouteV(x,y){let best=1e6;for(let s of segments){let dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1],t=Math.max(0,Math.min(1,((x-s.a[0])*dx+(y-s.a[1])*dy)/(s.len*s.len)));best=Math.min(best,Math.hypot(x-s.a[0]-t*dx,y-s.a[1]-t*dy))}return best}
 function buildTerrainV(){const c=terrain.getContext('2d');c.clearRect(0,0,W,H);let g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#45513d');g.addColorStop(.55,'#303d30');g.addColorStop(1,'#252e26');c.fillStyle=g;c.fillRect(0,0,W,H);for(let j=0;j<7500;j++){let x=rnd(j*5)*W,y=rnd(j*7+19)*H;rectV(c,x,y,1+rnd(j+3)*5,1+rnd(j+11)*2,j%3?'#98a38a18':'#0d140e26')}for(let j=0;j<34;j++){let x=rnd(j*17+1)*W,y=rnd(j*19+2)*H;if(distanceRouteV(x,y)<46||pads.some(p=>Math.hypot(p[0]-x,p[1]-y)<43))continue;let w=15+rnd(j+9)*27,h=12+rnd(j+3)*24;rectV(c,x+6,y+7,w,h,'#0c160e88');rectV(c,x,y,w,h,metalV(c,y,h,'#838a72','#404a3e'),'#9a9d7b');rectV(c,x+3,y+3,w-6,h-6,'#566451','#313d32');for(let k=5;k<w-3;k+=5)rectV(c,x+k,y+3,1,h-6,'#a8b09455');rectV(c,x+2,y+h-3,w-4,2,'#2d372d')}
@@ -236,7 +236,7 @@ const abilityV3=document.createElement('div');abilityV3.className='abilityV3';ab
 $('details').after(abilityV3);
 const bossHudV3=document.createElement('div');bossHudV3.className='bossHudV3';bossHudV3.hidden=true;document.querySelector('.board').append(bossHudV3);
 const waveForecastV3=document.createElement('div');waveForecastV3.className='forecastV3';document.querySelector('.board').append(waveForecastV3);
-const titleV3=document.querySelector('.brand small');titleV3.textContent='AURA // SIEGE 3.0.1';
+const titleV3=document.querySelector('.brand small');titleV3.textContent='AURA // SIEGE 3.0.2';
 const tagV3=document.querySelector('.board-tag');tagV3.textContent='SECTOR 01 · OPERATION IRON';
 const cssV3=document.createElement('style');cssV3.textContent=
 ':root{--bg:#0b141d;--panel:#162631;--edge:#426073;--text:#eef4fa;--muted:#abc2d4;--mint:#76e8bc;--gold:#ffcf70;--red:#ff6f79}body{background:radial-gradient(ellipse at top,#20394d,#0b1219 75%)}.logo{background:#293a4a;border-color:#88b6cd;color:#ffd77c}.brand small{color:#ffd17c}.stat{background:#172734;border-color:#385769}.stat.life strong{color:#71f2a5}.stat:nth-child(3) strong{color:#8fceff}.stat:nth-child(4) strong{color:#ceafff}.top-actions button{background:#203342;border-color:#456175}.panel{background:linear-gradient(160deg,#243843,#14232c);border-color:#4a6a7b}.board{background:#12232b;border-color:#4b8294}.board-tag{background:#10232bdc;color:#a9e1f1}.tower{border-color:color-mix(in srgb,var(--weapon) 35%,#273541);background:linear-gradient(145deg,color-mix(in srgb,var(--weapon) 15%,#243641),#17252f);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--weapon) 55%,#243641)}.tower.chosen{border-color:var(--weapon);background:linear-gradient(145deg,color-mix(in srgb,var(--weapon) 25%,#223341),#1a2832);box-shadow:inset 0 -2px var(--weapon)}.tower .price{color:#ffcf70}.details{background:#14232e;border-color:#426477}.details p{color:#bfd0de}.detail-actions button,.control .speed,.abilityV3 button{background:#294458;border-color:#537184}.detail-actions .constructV3{background:#286f60;border-color:#65dcac;color:#e8fff7}.primary{background:linear-gradient(120deg,#75e5bd,#49b8b6);border-color:#9bf4d8;color:#082a29}.aura-toggle{background:#302d43;border-color:#a78cdd;color:#dac7ff}.bar{background:#29434d}.bar i{background:#68dcba}.abilityV3{display:flex;gap:4px;flex:none}.abilityV3 button{font-size:10px;min-height:27px;flex:1;border-radius:4px;padding:2px 4px;white-space:nowrap}.abilityV3 button:first-child{color:#94ddff;border-color:#5da5d2}.abilityV3 button:last-child{color:#ffc96e}.bossHudV3{position:absolute;top:6px;right:6px;max-width:60%;width:230px;border:1px solid #e7a8b1;background:#161c2de8;padding:5px 6px;border-radius:5px;pointer-events:none;font:700 10px system-ui;z-index:3;color:#fff}.bossHudV3[hidden]{display:none}.bossHudV3 b{font-size:11px;display:block}.bossMeterV3{height:5px;background:#3e3f52;margin-top:3px;border-radius:2px;overflow:hidden}.bossMeterV3 i{display:block;height:100%;background:#ff6d83}.bossShieldV3 i{background:#58caff}.forecastV3{position:absolute;bottom:5px;left:5px;max-width:95%;background:#10202ddd;border:1px solid #3d6076;color:#c3e6f5;font-size:10px;font-weight:700;border-radius:3px;padding:4px 6px;pointer-events:none;z-index:2}.modal{background:#203542;border-color:#6e9bb1}.modal .primary{background:#75e5bd}.modal h2{color:#ffd17c}.toast{background:#162633eb;border-color:#7eabbc}.status{font-size:10px}.top-actions button{min-height:32px}@media(orientation:landscape) and (max-height:430px){.panel{overflow:auto}.abilityV3 button{min-height:23px;font-size:9px}.detail-actions button{font-size:9px;min-height:23px}.bossHudV3{max-width:55%}.forecastV3{font-size:9px}.tower{min-height:36px}}';
@@ -367,8 +367,55 @@ document.addEventListener('gestureend',function(e){
 },{passive:false,capture:true});
 document.querySelector('.app').addEventListener('dblclick',function(e){if(e.cancelable)e.preventDefault()},{passive:false});
 
+
+// v3.0.2: device-fixed game shell, including recovery from pre-existing WebKit page zoom.
+const shellV302=document.createElement('div');
+shellV302.id='gameShellV302';
+const gameMainV302=document.querySelector('main.app');
+const gameOverlayV302=$('overlay');
+document.body.insertBefore(shellV302,gameMainV302);
+shellV302.append(gameMainV302,gameOverlayV302);
+const cssV302=document.createElement('style');
+cssV302.textContent=
+'html,body{margin:0!important;padding:0!important;width:100%;height:100%;max-width:100%;overflow:hidden!important;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{position:fixed;inset:0;touch-action:manipulation}#gameShellV302{position:fixed;left:0;top:0;width:100%;height:100%;box-sizing:border-box;transform-origin:0 0;overflow:hidden;isolation:isolate;padding:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));touch-action:manipulation}#gameShellV302 .app{width:100%;max-width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;touch-action:manipulation}#gameShellV302 .overlay{position:absolute;inset:0;overflow:auto}#gameShellV302 .modal{max-height:100%;min-width:0;max-width:430px;width:100%;overflow:auto}#gameShellV302 .modal input,#gameShellV302 .modal select{font-size:16px}#gameShellV302 .layout,#gameShellV302 .board,#gameShellV302 .panel,#gameShellV302 .top,#gameShellV302 .stats,#gameShellV302 .details,#gameShellV302 .abilityV3,#gameShellV302 .control,#gameShellV302 .tower-list{min-width:0;max-width:100%}#gameShellV302 .top{flex-wrap:wrap}#gameShellV302 .brand{min-width:0;overflow:hidden}#gameShellV302 .brand h1,#gameShellV302 .brand small{overflow:hidden;text-overflow:ellipsis}#gameShellV302 .top-actions{flex:none;gap:3px}#gameShellV302 .top-actions button{min-width:26px;padding:2px 5px}#gameShellV302 .board,#gameShellV302 #field{touch-action:none;-webkit-touch-callout:none}#gameShellV302 .tower-list{overflow-x:auto;overscroll-behavior-x:contain}#gameShellV302 .details p{min-width:0;overflow-wrap:anywhere}#gameShellV302 .detail-actions{min-width:0;max-width:100%;flex-wrap:wrap}#gameShellV302 .detail-actions button{min-width:0;flex:1 1 auto}#gameShellV302 .control .primary{min-width:0;white-space:normal}#gameShellV302 .abilityV3 button{min-width:0;overflow:hidden;text-overflow:ellipsis}#fitScreenV302{color:#bde9ff;min-width:28px;font-size:15px}@media(orientation:portrait){#gameShellV302 .tower-list,#gameShellV302 .tower-list .tower{touch-action:pan-x}#gameShellV302 .panel{overflow:hidden}#gameShellV302 .details p{flex:1 1 110px}#gameShellV302 .detail-actions{flex:0 1 auto}#gameShellV302 .top .brand{flex:1 1 100px}}@media(orientation:landscape){#gameShellV302 .panel{overflow:auto}}';
+document.head.append(cssV302);
+// Geometry expressed in layout CSS pixels. Counteract visual-viewport zoom without touching the save.
+function fitGeometryV302(vw,vh,z,ox=0,oy=0){
+ if(!Number.isFinite(vw)||!Number.isFinite(vh)||vw<=0||vh<=0)return null;
+ z=Number.isFinite(z)&&z>0?z:1;
+ const width=Math.max(320,vw*z),scale=vw/width,height=vh/scale;
+ return {width,height,scale,x:Number.isFinite(ox)?ox:0,y:Number.isFinite(oy)?oy:0};
+}
+let lastFitV302='',fitRafV302=0;
+function fitGameV302(){
+ const vv=window.visualViewport;
+ const g=fitGeometryV302(vv?vv.width:window.innerWidth,vv?vv.height:window.innerHeight,vv?vv.scale:1,vv?vv.offsetLeft:0,vv?vv.offsetTop:0);
+ if(!g)return;
+ const key=[g.width,g.height,g.scale,g.x,g.y].map(n=>n.toFixed(3)).join('/');
+ if(key===lastFitV302)return;
+ lastFitV302=key;
+ shellV302.style.width=g.width+'px';shellV302.style.height=g.height+'px';
+ shellV302.style.transform='translate3d('+g.x+'px,'+g.y+'px,0) scale('+g.scale+')';
+ resizeV();
+}
+function queueFitV302(){if(fitRafV302)return;fitRafV302=requestAnimationFrame(()=>{fitRafV302=0;fitGameV302()})}
+if(window.visualViewport){window.visualViewport.addEventListener('resize',queueFitV302,{passive:true});window.visualViewport.addEventListener('scroll',queueFitV302,{passive:true})}
+for(let name of ['resize','orientationchange','pageshow'])window.addEventListener(name,queueFitV302,{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueFitV302()});
+fitGameV302();
+// Block multi-touch zoom at normal scale; let an already-zoomed user pinch back out.
+function preventAccidentalPinchV302(e){
+ if(e.touches.length<2||!e.target||!e.target.closest||!e.target.closest('#gameShellV302'))return;
+ if((!window.visualViewport||window.visualViewport.scale<=1.02)&&e.cancelable)e.preventDefault();
+}
+document.addEventListener('touchstart',preventAccidentalPinchV302,{passive:false,capture:true});
+document.addEventListener('touchmove',preventAccidentalPinchV302,{passive:false,capture:true});
+const fitButtonV302=document.createElement('button');fitButtonV302.id='fitScreenV302';fitButtonV302.textContent='⛶';fitButtonV302.title='Vừa màn hình';fitButtonV302.setAttribute('aria-label','Căn giao diện vừa màn hình');
+fitButtonV302.onclick=()=>{lastFitV302='';fitGameV302();toast('Đã căn giao diện theo màn hình')};
+document.querySelector('.top-actions').prepend(fitButtonV302);
+
 let last=performance.now(),uiTimer=0,oldGold=state.gold;function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(active&&!paused){for(let i=0;i<speed;i++)step(dt);}advanceAutoV3(dt);draw();uiTimer+=dt;if(uiTimer>.12){uiTimer=0;let changed=oldGold!==state.gold;oldGold=state.gold;updateUI(changed);}requestAnimationFrame(loop);}updateUI();requestAnimationFrame(loop);
 if(restored&&!state.result&&state.wave>0)toast('Đã tải tiến trình đợt '+state.wave);else if(!restored)toast('Chọn trụ và xây trước đợt đầu tiên.');if(state.result)showEnd();
-if('serviceWorker'in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+if('serviceWorker'in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update().catch(()=>{})).catch(()=>{}));}
 </script>
 </body></html>
