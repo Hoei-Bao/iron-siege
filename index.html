@@ -25,19 +25,19 @@
 <header class="top"><div class="brand"><div class="logo">IS</div><div><h1>IRON SIEGE</h1><small>AURA // PHÒNG TUYẾN 01</small></div></div><div class="stats"><div class="stat money"><span>VÀNG</span><strong id="gold">220</strong></div><div class="stat life"><span>CĂN CỨ</span><strong id="hp">20</strong></div><div class="stat"><span>ĐỢT</span><strong id="wave">0/15</strong></div><div class="stat"><span>HẠ GỤC</span><strong id="kills">0</strong></div></div><div class="top-actions"><button id="sound" aria-label="Bật hoặc tắt âm thanh">Âm: Tắt</button><button id="help" aria-label="Hướng dẫn">?</button><button id="reset" aria-label="Chơi lại">↻</button></div></header>
 <div class="layout"><div class="board"><canvas id="field" width="900" height="480" aria-label="Bản đồ phòng thủ, chạm ô tròn để xây hoặc chọn trụ"></canvas><div class="board-tag">AURA / A-01 / TUYẾN PHÒNG THỦ</div><div class="toast" id="toast" role="status"></div></div>
 <aside class="panel"><div class="section">01 / KHO VŨ KHÍ</div><div class="tower-list" id="towerList"><button class="tower chosen" data-type="gun"><span class="symbol" style="color:#63e6be">◎</span><span class="desc"><b>Liên thanh</b><small>Bắn nhanh · đơn mục tiêu</small></span><span class="price">70 G</span></button><button class="tower" data-type="cannon"><span class="symbol" style="color:#ffc079">✹</span><span class="desc"><b>Pháo nổ</b><small>Sát thương lan</small></span><span class="price">110 G</span></button><button class="tower" data-type="tesla"><span class="symbol" style="color:#88c4ff">ϟ</span><span class="desc"><b>Tesla</b><small>Làm chậm mục tiêu</small></span><span class="price">100 G</span></button></div><div class="section">02 / TRỤ & THÔNG TIN</div><div class="details" id="details"></div><div class="status"><span id="phase">Chuẩn bị phòng thủ</span><span id="left">15 đợt</span></div><div class="bar"><i id="progress"></i></div><div class="control"><button class="primary" id="start">Bắt đầu đợt 1 ▶</button><button class="speed" id="speed">1×</button></div></aside></div>
-<footer class="foot"><span>Chạm loại trụ rồi chạm ô tròn · Lưu tự động giữa các đợt</span><span>IRON SIEGE / v2.0.1 AURA · Offline PWA</span></footer>
+<footer class="foot"><span>Chạm loại trụ rồi chạm ô tròn · Lưu tự động giữa các đợt</span><span>IRON SIEGE / v3.0 AURA · Offline PWA</span></footer>
 </main>
 <div class="overlay" id="overlay" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="buttons" id="modalButtons"></div></div></div>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), canvas=$('field'), ctx=canvas.getContext('2d'), W=900,H=480, MAX=15, KEY='iron-siege-v2-save';
+const $=id=>document.getElementById(id), canvas=$('field'), ctx=canvas.getContext('2d'), W=900,H=480, MAX=30, KEY='iron-siege-v3-save';
 const path=[[-40,114],[172,114],[172,285],[384,285],[384,83],[606,83],[606,359],[798,359],[798,236],[940,236]];
 const pads=[[73,57],[120,178],[235,80],[244,225],[109,324],[302,349],[440,222],[326,145],[467,141],[541,34],[665,134],[547,280],[664,300],[722,410],[855,302],[852,175]];
 const types={gun:{name:'Liên thanh',cost:70,damage:14,range:145,interval:.36,color:'#63e6be',tip:'Bắn nhanh, hiệu quả với lính thường.'},cannon:{name:'Pháo nổ',cost:110,damage:48,range:160,interval:1.26,color:'#ffc079',tip:'Nổ lan trong bán kính 48, mạnh khi địch đi thành cụm.'},tesla:{name:'Tesla',cost:100,damage:12,range:145,interval:.58,color:'#88c4ff',tip:'Làm chậm 48% trong 1,35 giây, hỗ trợ các trụ khác.'}};
 const enemyTypes={drone:{hp:60,speed:65,reward:9,r:11,color:'#d8a55d',leak:1},runner:{hp:43,speed:109,reward:10,r:9,color:'#e87770',leak:1},tank:{hp:225,speed:40,reward:23,r:15,color:'#8799ba',leak:2},boss:{hp:1250,speed:32,reward:100,r:23,color:'#e186d5',leak:5}};
 let segments=[],totalLen=0;for(let i=1;i<path.length;i++){let a=path[i-1],b=path[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);segments.push({a,b,len,start:totalLen});totalLen+=len;}
 function position(d){let s=segments.find(s=>d<=s.start+s.len)||segments[segments.length-1],t=Math.max(0,Math.min(1,(d-s.start)/s.len));return {x:s.a[0]+(s.b[0]-s.a[0])*t,y:s.a[1]+(s.b[1]-s.a[1])*t,angle:Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0])};}
-function fresh(){return {gold:250,hp:20,wave:0,kills:0,towers:pads.map(()=>null),result:null};}
+function fresh(){return {gold:300,hp:20,wave:0,kills:0,towers:pads.map(()=>null),result:null,mode:1};}
 let state=fresh(), restored=false;try{let v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.towers)&&v.towers.length===pads.length&&Number.isFinite(v.gold)&&Number.isInteger(v.wave)&&v.wave>=0&&v.wave<=MAX){state=v;restored=true;}}catch(e){}
 let active=false,paused=false,speed=1,selection='gun',selectedPad=-1,enemies=[],shots=[],queue=[],spawnTimer=0,waveTotal=0,spawned=0,frame=0,toastTimer=0,overlayPause=false,audio=null,soundOn=false,lastShotSound=0;
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
@@ -161,7 +161,7 @@ function paintV(c,type,ang=0,level=1,kick=0,clock=0){let accent=types[type].colo
  else{rectV(c,-15,-14,30,28,m,'#b7bd9b');rectV(c,-10,-9,20,18,'#343d32',accent);for(let j=-1;j<=1;j++){rectV(c,j*7-1,-17,2,15,'#b9bfa5');diskV(c,j*7,-17,2,accent)}rectV(c,-7,1,14,5,'#171e19');for(let j=-1;j<=1;j++)diskV(c,j*5,3,1.3,accent)}c.restore()}
 $('towerList').replaceChildren();for(const type of orderV2){const b=types[type],el=document.createElement('button'),ic=document.createElement('canvas');el.className='tower';el.dataset.type=type;el.title=b.tip;el.setAttribute('aria-label',namesV2[type]+' '+b.cost+' vàng - '+b.tip);ic.className='weaponIcon';ic.width=96;ic.height=76;let c=ic.getContext('2d');c.translate(43,38);c.scale(1.25,1.25);paintV(c,type,-.55,1,0,.5);el.append(ic);let info=document.createElement('span');info.className='desc';info.innerHTML='<b>'+namesV2[type]+'</b>';el.append(info);let price=document.createElement('span');price.className='price';price.textContent=b.cost+' G';el.append(price);el.onclick=()=>{selection=type;selectedPad=-1;updateUI();beep(430,.045,.08)};$('towerList').append(el)}const headV=document.querySelector('.panel .section');headV.textContent='KHO VŨ KHÍ ↔';headV.append(auraButton);try{auraVisible=localStorage.getItem('iron-siege-v2-aura-visible')==='1'}catch(e){auraVisible=false}auraButtonSync=function(){auraButton.textContent='AURA · '+(auraVisible?'TẤT CẢ':'TRỤ CHỌN');auraButton.setAttribute('aria-pressed',String(auraVisible))};auraButtonSync();
 // Compact battlefield viewport: rotate the map in portrait, keeping precise hit testing.
-let portraitV=false;function resizeV(){portraitV=innerHeight>innerWidth;let w=portraitV?600:W,h=portraitV?W:H;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}}window.addEventListener('resize',resizeV);window.addEventListener('orientationchange',resizeV);resizeV();canvas.addEventListener('pointerup',e=>{e.stopImmediatePropagation();if(e.isPrimary===false||(e.button!==undefined&&e.button!==0))return;let r=canvas.getBoundingClientRect(),scale=Math.min(r.width/canvas.width,r.height/canvas.height);if(!scale)return;let u=(e.clientX-r.left-(r.width-canvas.width*scale)/2)/scale,v=(e.clientY-r.top-(r.height-canvas.height*scale)/2)/scale;if(u<0||v<0||u>canvas.width||v>canvas.height)return;let x=portraitV?v:u,y=portraitV?(600-u)/1.25:v;let best=-1,min=34;pads.forEach((p,i)=>{let d=Math.hypot(x-p[0],y-p[1]);if(d<min){min=d;best=i}});if(best>=0)build(best);else{selectedPad=-1;updateUI()}},{capture:true});
+let portraitV=false;function resizeV(){portraitV=innerHeight>innerWidth;let w=portraitV?600:W,h=portraitV?W:H;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}}window.addEventListener('resize',resizeV);window.addEventListener('orientationchange',resizeV);resizeV();canvas.addEventListener('pointerup',e=>{e.stopImmediatePropagation();if(e.isPrimary===false||(e.button!==undefined&&e.button!==0))return;let r=canvas.getBoundingClientRect(),scale=Math.min(r.width/canvas.width,r.height/canvas.height);if(!scale)return;let u=(e.clientX-r.left-(r.width-canvas.width*scale)/2)/scale,v=(e.clientY-r.top-(r.height-canvas.height*scale)/2)/scale;if(u<0||v<0||u>canvas.width||v>canvas.height)return;let x=portraitV?v:u,y=portraitV?(600-u)/1.25:v;let best=-1,min=34;pads.forEach((p,i)=>{let d=Math.hypot(x-p[0],y-p[1]);if(d<min){min=d;best=i}});if(best>=0){selectedPad=best;updateUI()}else{selectedPad=-1;updateUI()}},{capture:true});
 // Detailed terrain is baked once, with original industrial geometry.
 function distanceRouteV(x,y){let best=1e6;for(let s of segments){let dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1],t=Math.max(0,Math.min(1,((x-s.a[0])*dx+(y-s.a[1])*dy)/(s.len*s.len)));best=Math.min(best,Math.hypot(x-s.a[0]-t*dx,y-s.a[1]-t*dy))}return best}
 function buildTerrainV(){const c=terrain.getContext('2d');c.clearRect(0,0,W,H);let g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#45513d');g.addColorStop(.55,'#303d30');g.addColorStop(1,'#252e26');c.fillStyle=g;c.fillRect(0,0,W,H);for(let j=0;j<7500;j++){let x=rnd(j*5)*W,y=rnd(j*7+19)*H;rectV(c,x,y,1+rnd(j+3)*5,1+rnd(j+11)*2,j%3?'#98a38a18':'#0d140e26')}for(let j=0;j<34;j++){let x=rnd(j*17+1)*W,y=rnd(j*19+2)*H;if(distanceRouteV(x,y)<46||pads.some(p=>Math.hypot(p[0]-x,p[1]-y)<43))continue;let w=15+rnd(j+9)*27,h=12+rnd(j+3)*24;rectV(c,x+6,y+7,w,h,'#0c160e88');rectV(c,x,y,w,h,metalV(c,y,h,'#838a72','#404a3e'),'#9a9d7b');rectV(c,x+3,y+3,w-6,h-6,'#566451','#313d32');for(let k=5;k<w-3;k+=5)rectV(c,x+k,y+3,1,h-6,'#a8b09455');rectV(c,x+2,y+h-3,w-4,2,'#2d372d')}
@@ -187,6 +187,170 @@ $('help').onclick=()=>modal('IRON SIEGE / COMBAT 2.0','<p>Chọn vũ khí trên 
 </script>
 <script>
 
+
+// V3.0: SIEGE PROTOCOL. All combat art/audio are generated locally.
+const modesV3=[{name:'Tân binh',hp:.80,speed:.94},{name:'Chiến binh',hp:1,speed:1},{name:'Ác mộng',hp:1.38,speed:1.10}];
+const bossInfoV3={
+ boss:{name:'B-05 BASTION',role:'Giáp khiên hạng nặng',hp:1050,speed:36,reward:95,r:24,color:'#f4b44e',leak:5,shield:430},
+ boss_swarm:{name:'B-10 HIVE',role:'Triệu hồi đội hộ tống',hp:1650,speed:40,reward:130,r:25,color:'#dd82ff',leak:5},
+ boss_jam:{name:'B-15 BLACKOUT',role:'Gây nhiễu tốc bắn trụ gần',hp:2350,speed:37,reward:170,r:26,color:'#59c9ff',leak:6},
+ boss_repair:{name:'B-20 REVENANT',role:'Tự sửa chữa và hồi máu đồng đội',hp:3200,speed:39,reward:210,r:27,color:'#77f5a2',leak:6},
+ boss_rage:{name:'B-25 ONSLAUGHT',role:'Cuồng nộ, tăng tốc khi mất máu',hp:4250,speed:41,reward:260,r:28,color:'#ff625d',leak:7},
+ boss_omega:{name:'B-30 OMEGA',role:'Khiên, triệu hồi, nhiễu, cuồng nộ',hp:5600,speed:35,reward:400,r:32,color:'#ff79c3',leak:10,shield:1900}
+};
+Object.assign(enemyTypes,bossInfoV3);
+const bossKeysV3=Object.keys(bossInfoV3), isBossV3=e=>!!bossInfoV3[e.type];
+const prioritiesV3=['Tiến xa','Boss / mạnh','Nhanh','Máu thấp'];
+const levelDamageV3=[1,1.57,2.28,3.18,4.35], levelRateV3=[1,.91,.83,.75,.68];
+let nextV3=null, betweenPausedV3=false, empReadyV3=false, empTimeV3=0, bossBannerV3='', bossBannerTimeV3=0;
+const selectedModeV3=()=>modesV3[state.mode]||modesV3[1];
+if(!Number.isInteger(state.mode)||state.mode<0||state.mode>2)state.mode=1;
+const colorV3={gun:'#63f0c6',cannon:'#ffb64b',tesla:'#55baff',missile:'#ffd96b',laser:'#ff5d67',rail:'#bc8dff',radar:'#bfeeff',relay:'#acfa77'};
+for(const [k,c] of Object.entries(colorV3))types[k].color=c;
+function statAtV3(t,i=state.towers.indexOf(t)){
+ const b=types[t.type],l=t.level,n=l-1;
+ const s={damage:b.damage*levelDamageV3[n],range:b.range+n*11,interval:b.interval*levelRateV3[n],splash:48+n*7};
+ if(supportTypes.includes(t.type))return s;
+ let range=0,rate=0;
+ if(i>=0)state.towers.forEach((a,j)=>{if(!a||i===j||!supportTypes.includes(a.type)||!near(padPoint(i),padPoint(j),auraRadius(a)))return;if(a.type==='radar')range=Math.max(range,.12+(a.level-1)*.035);else rate=Math.max(rate,.15+(a.level-1)*.04)});
+ s.range=Math.round(s.range*(1+range));s.interval/=1+rate;
+ if(i>=0&&enemies.some(e=>!e.dead&&e.jam>0&&near(position(e.d),padPoint(i),125)))s.interval*=1.65;
+ return s
+}
+stats=function(t){return statAtV3(t)};
+auraRadius=function(t){return t.type==='tesla'?78+(t.level-1)*8:types[t.type].range+(t.level-1)*11};
+upgradeCost=function(t){return Math.round(types[t.type].cost*([.80,1.18,1.75,2.55][t.level-1]||3)/5)*5};
+towerButtons=function(){document.querySelectorAll('.tower').forEach(b=>{let chosen=b.dataset.type===(state.towers[selectedPad]?.type||selection);b.classList.toggle('chosen',chosen);b.setAttribute('aria-pressed',String(chosen))})};
+function pickV3(type){selection=type;if(selectedPad<0||state.towers[selectedPad])selectedPad=state.towers.findIndex(t=>!t);updateUI();beep(430,.045,.06)}
+document.querySelectorAll('.tower').forEach(el=>{el.style.setProperty('--weapon',types[el.dataset.type].color);el.onclick=()=>pickV3(el.dataset.type);const ic=el.querySelector('canvas');if(ic){let c=ic.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,ic.width,ic.height);c.translate(43,38);c.scale(1.25,1.25);paintV(c,el.dataset.type,-.55,1,0,.5)}});
+build=function(i){if(state.result||i<0||i>=pads.length)return;if(state.towers[i]){selectedPad=i;updateUI();return}let b=types[selection];if(state.gold<b.cost){toast('Không đủ vàng');return}state.gold-=b.cost;state.towers[i]={type:selection,level:1,cd:0,angle:0,priority:0};selectedPad=i;checkpoint();updateUI();beep(360,.09);toast('Đã triển khai '+b.name)};
+upgrade=function(){let t=state.towers[selectedPad];if(!t||t.level>=5||state.gold<upgradeCost(t)||state.result)return;state.gold-=upgradeCost(t);t.level++;checkpoint();updateUI();beep(620,.13);toast('Nâng cấp '+labels[t.type]+' → MK-'+t.level)};
+details=function(){
+ let d=$('details'),t=state.towers[selectedPad];
+ if(t){let b=types[t.type],s=stats(t),support=supportTypes.includes(t.type);
+  d.innerHTML='<h2 style="color:'+b.color+'">'+labels[t.type]+' · '+b.name+' MK-'+t.level+'/5</h2><p>'+(support?b.tip+' · Vùng '+auraRadius(t):'DMG '+Math.round(s.damage)+' · Tầm '+s.range+' · '+(1/s.interval).toFixed(1)+'/s')+'</p><div class="detail-actions"><button id="upg" '+(t.level>=5||state.gold<upgradeCost(t)||state.result?'disabled':'')+'>'+(t.level>=5?'Tối đa':'Nâng '+upgradeCost(t)+' G')+'</button><button id="sell" '+(state.result?'disabled':'')+'>Bán '+sellValue(t)+' G</button>'+(!support?'<button id="priorityV3" '+(state.result?'disabled':'')+'>'+prioritiesV3[t.priority||0]+'</button>':'')+'</div>';
+  $('upg').onclick=upgrade;$('sell').onclick=sell;if(!support)$('priorityV3').onclick=()=>{t.priority=((t.priority||0)+1)%prioritiesV3.length;checkpoint();updateUI()};
+ }else{let b=types[selection],p={type:selection,level:1},ss=statAtV3(p,selectedPad);d.innerHTML='<h2 style="color:'+b.color+'">'+labels[selection]+' · '+b.name+'</h2><p>'+b.tip+' · Tầm '+(supportTypes.includes(selection)?auraRadius(p):ss.range)+'</p><div class="detail-actions"><button class="constructV3" id="buildV3" '+(selectedPad<0||state.gold<b.cost||state.result?'disabled':'')+'>Xây '+b.cost+' G</button></div>';$('buildV3').onclick=()=>build(selectedPad)}
+};
+const abilityV3=document.createElement('div');abilityV3.className='abilityV3';abilityV3.innerHTML='<button id="empV3">⚡ EMP</button><button id="modeV3"></button>';
+$('details').after(abilityV3);
+const bossHudV3=document.createElement('div');bossHudV3.className='bossHudV3';bossHudV3.hidden=true;document.querySelector('.board').append(bossHudV3);
+const waveForecastV3=document.createElement('div');waveForecastV3.className='forecastV3';document.querySelector('.board').append(waveForecastV3);
+const titleV3=document.querySelector('.brand small');titleV3.textContent='AURA // SIEGE 3.0';
+const tagV3=document.querySelector('.board-tag');tagV3.textContent='SECTOR 01 · OPERATION IRON';
+const cssV3=document.createElement('style');cssV3.textContent=
+':root{--bg:#0b141d;--panel:#162631;--edge:#426073;--text:#eef4fa;--muted:#abc2d4;--mint:#76e8bc;--gold:#ffcf70;--red:#ff6f79}body{background:radial-gradient(ellipse at top,#20394d,#0b1219 75%)}.logo{background:#293a4a;border-color:#88b6cd;color:#ffd77c}.brand small{color:#ffd17c}.stat{background:#172734;border-color:#385769}.stat.life strong{color:#71f2a5}.stat:nth-child(3) strong{color:#8fceff}.stat:nth-child(4) strong{color:#ceafff}.top-actions button{background:#203342;border-color:#456175}.panel{background:linear-gradient(160deg,#243843,#14232c);border-color:#4a6a7b}.board{background:#12232b;border-color:#4b8294}.board-tag{background:#10232bdc;color:#a9e1f1}.tower{border-color:color-mix(in srgb,var(--weapon) 35%,#273541);background:linear-gradient(145deg,color-mix(in srgb,var(--weapon) 15%,#243641),#17252f);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--weapon) 55%,#243641)}.tower.chosen{border-color:var(--weapon);background:linear-gradient(145deg,color-mix(in srgb,var(--weapon) 25%,#223341),#1a2832);box-shadow:inset 0 -2px var(--weapon)}.tower .price{color:#ffcf70}.details{background:#14232e;border-color:#426477}.details p{color:#bfd0de}.detail-actions button,.control .speed,.abilityV3 button{background:#294458;border-color:#537184}.detail-actions .constructV3{background:#286f60;border-color:#65dcac;color:#e8fff7}.primary{background:linear-gradient(120deg,#75e5bd,#49b8b6);border-color:#9bf4d8;color:#082a29}.aura-toggle{background:#302d43;border-color:#a78cdd;color:#dac7ff}.bar{background:#29434d}.bar i{background:#68dcba}.abilityV3{display:flex;gap:4px;flex:none}.abilityV3 button{font-size:10px;min-height:27px;flex:1;border-radius:4px;padding:2px 4px;white-space:nowrap}.abilityV3 button:first-child{color:#94ddff;border-color:#5da5d2}.abilityV3 button:last-child{color:#ffc96e}.bossHudV3{position:absolute;top:6px;right:6px;max-width:60%;width:230px;border:1px solid #e7a8b1;background:#161c2de8;padding:5px 6px;border-radius:5px;pointer-events:none;font:700 10px system-ui;z-index:3;color:#fff}.bossHudV3[hidden]{display:none}.bossHudV3 b{font-size:11px;display:block}.bossMeterV3{height:5px;background:#3e3f52;margin-top:3px;border-radius:2px;overflow:hidden}.bossMeterV3 i{display:block;height:100%;background:#ff6d83}.bossShieldV3 i{background:#58caff}.forecastV3{position:absolute;bottom:5px;left:5px;max-width:95%;background:#10202ddd;border:1px solid #3d6076;color:#c3e6f5;font-size:10px;font-weight:700;border-radius:3px;padding:4px 6px;pointer-events:none;z-index:2}.modal{background:#203542;border-color:#6e9bb1}.modal .primary{background:#75e5bd}.modal h2{color:#ffd17c}.toast{background:#162633eb;border-color:#7eabbc}.status{font-size:10px}.top-actions button{min-height:32px}@media(orientation:landscape) and (max-height:430px){.panel{overflow:auto}.abilityV3 button{min-height:23px;font-size:9px}.detail-actions button{font-size:9px;min-height:23px}.bossHudV3{max-width:55%}.forecastV3{font-size:9px}.tower{min-height:36px}}';
+document.head.append(cssV3);
+waveQueue=function(w){
+ if(w<1||w>MAX)return [];
+ let q=[],n=7+Math.floor(w*1.65);
+ for(let i=0;i<n;i++){let t='drone';if(w>=2&&i%4===1)t='runner';if(w>=3&&i%6===3)t='tank';if(w>=5&&i%7===2)t='fly';if(w>=6&&i%11===5)t='repair';if(w>=7&&i%9===6)t='stealth';if(w>=17&&i%5===0)t='tank';if(w>=21&&i%8===4)t='fly';q.push(t)}
+ if(w%5===0)q.splice(Math.floor(q.length*.42),0,bossKeysV3[w/5-1]);
+ return q
+};
+spawn=function(type){
+ let b=enemyTypes[type],mode=selectedModeV3(),boss=!!bossInfoV3[type];
+ let scale=boss?1+.015*(state.wave-5):1+.112*(state.wave-1)+.006*(state.wave-1)**2;
+ let hp=Math.round(b.hp*scale*mode.hp),shield=Math.round((b.shield||0)*mode.hp);
+ let e={type,d:0,hp,max:hp,shield,shieldMax:shield,slow:0,flash:0,dead:false,age:0,phase:0,jam:0,skill:8};
+ enemies.push(e);spawned++;
+ if(boss){bossBannerV3=b.name+' · '+b.role;bossBannerTimeV3=4;toast(b.name+' đang tiếp cận!');beep(135,.32,.10)}
+ return e
+};
+function targetScoreV3(t,e){
+ switch(t.priority||0){case 1:return (isBossV3(e)?1e8:0)+e.hp;case 2:return enemyTypes[e.type].speed*1000+e.d;case 3:return -e.hp;default:return e.d}
+}
+function spawnEscortV3(e,count){for(let j=0;j<count;j++){let a=spawn(j%3===0?'tank':'runner');a.d=Math.max(0,e.d-18-j*23);waveTotal++}}
+function bossSkillsV3(dt){
+ for(let e of enemies.slice()){if(e.dead||!isBossV3(e))continue;e.age+=dt;e.jam=Math.max(0,e.jam-dt);e.skill-=dt;
+  let fraction=e.hp/e.max,k=e.type;
+  if((k==='boss_swarm'||k==='boss_omega')&&e.phase<2&&fraction<(e.phase===0?.72:.37)){e.phase++;spawnEscortV3(e,k==='boss_omega'?5:4);toast(bossInfoV3[k].name+' gọi tiếp viện!')}
+  if((k==='boss_jam'||k==='boss_omega')&&e.skill<=0){e.jam=3;e.skill=10;toast('⚠ Nhiễu điện tử · trụ gần boss bắn chậm')}
+  if(k==='boss_repair'){let p=position(e.d);for(let other of enemies){if(other!==e&&!other.dead&&near(p,position(other.d),100))other.hp=Math.min(other.max,other.hp+other.max*.026*dt)}
+   if(e.phase<2&&fraction<(e.phase===0?.64:.30)){e.phase++;e.hp=Math.min(e.max,e.hp+e.max*.11);toast('REVENANT tự sửa chữa!')}}
+ }
+}
+const previousAuraV3=applyAura;
+applyAura=function(dt){previousAuraV3(dt);let command=enemies.filter(e=>!e.dead&&isBossV3(e));for(let e of enemies){if(e.dead)continue;e.commandBoost=!isBossV3(e)&&command.some(a=>near(position(e.d),position(a.d),95))}};
+enemySpeedMultiplier=function(e){let enrage=(e.type==='boss_rage'&&e.hp<e.max*.60)?1.48:(e.type==='boss_omega'&&e.hp<e.max*.35)?1.35:1;let slow=Math.min(e.slow>0?.52:1,e.auraSlow?.82:1,empTimeV3>0?.48:1);if(isBossV3(e))slow=Math.max(.65,slow);return slow*(e.commandBoost?1.20:1)*enrage*selectedModeV3().speed};
+const prevHitV3=hit;
+hit=function(e,damage){if(e.dead)return;if(e.shield>0){let absorbed=Math.min(e.shield,damage);e.shield-=absorbed;damage-=absorbed;e.flash=.08;if(damage<=0)return}prevHitV3(e,damage)};
+const prevDamageV3=damageV;
+damageV=function(t,e,d){let n=prevDamageV3(t,e,d);if(isBossV3(e)&&t.type==='laser')n*=1.14;if(isBossV3(e)&&t.type==='rail')n*=1.12;return n};
+function beginV3(){if(active||state.result||state.wave>=MAX)return;nextV3=null;betweenPausedV3=false;empReadyV3=true;empTimeV3=0;persist();state.wave++;queue=waveQueue(state.wave);waveTotal=queue.length;spawned=0;enemies=[];shots=[];spawnTimer=.25;active=true;paused=false;state.towers.forEach(t=>{if(t)t.cd=0});updateUI();toast('Đợt '+state.wave+(state.wave%5===0?' · CẢNH BÁO BOSS!':''));beep(270,.14)}
+startWave=function(){if(state.result){confirmReset();return}if(active){paused=!paused;updateUI(false);return}if(nextV3!==null){betweenPausedV3=!betweenPausedV3;updateUI(false);return}beginV3()};
+$('start').onclick=startWave;
+$('speed').onclick=()=>{speed=speed%3+1;updateUI(false)};
+function advanceAutoV3(dt){if(bossBannerTimeV3>0&&!paused&&!document.hidden)bossBannerTimeV3=Math.max(0,bossBannerTimeV3-dt);if(nextV3!==null&&!active&&!betweenPausedV3&&!document.hidden&&$('overlay').hidden&&!state.result){nextV3=Math.max(0,nextV3-dt);if(nextV3<=0)beginV3()}}
+$('empV3').onclick=()=>{if(!active||paused||!empReadyV3||state.result)return;empReadyV3=false;empTimeV3=4;for(let e of enemies)if(!e.dead){if(e.shield>0)e.shield*=.65;e.slow=Math.max(e.slow,4)}toast('EMP · làm chậm toàn chiến trường 4s');beep(880,.23,.13);updateUI(false)};
+$('modeV3').onclick=()=>{if(!active&&state.wave===0&&!state.result){state.mode=(state.mode+1)%modesV3.length;checkpoint();updateUI(false)}};
+step=function(dt){
+ if(!active||paused)return;empTimeV3=Math.max(0,empTimeV3-dt);spawnTimer-=dt;
+ if(queue.length&&spawnTimer<=0){spawn(queue.shift());spawnTimer+=Math.max(.28,.88-state.wave*.019)}
+ bossSkillsV3(dt);applyAura(dt);
+ for(let e of enemies){if(e.dead)continue;e.flash=Math.max(0,e.flash-dt);e.slow=Math.max(0,e.slow-dt);e.d+=enemyTypes[e.type].speed*dt*enemySpeedMultiplier(e);if(e.d>=totalLen-78){state.hp=Math.max(0,state.hp-enemyTypes[e.type].leak);e.dead=true;beep(85,.13)}}
+ if(state.hp<=0){finish(false);return}
+ for(let i=0;i<state.towers.length;i++){let t=state.towers[i];if(!t||supportTypes.includes(t.type))continue;t.cd=Math.max(0,(t.cd||0)-dt);if(t.cd>0)continue;let s=statAtV3(t,i),p=pads[i],target=null,best=-Infinity;for(let e of enemies){if(e.dead||(e.type==='stealth'&&!e.revealed)||!canTarget(t,e))continue;let q=position(e.d),score=targetScoreV3(t,e);if(Math.hypot(q.x-p[0],q.y-p[1])<=s.range&&score>best){target=e;best=score}}if(target){fire(t,p,target,s);t.cd=s.interval}}
+ enemies=enemies.filter(e=>!e.dead);shots.forEach(s=>s.t-=dt);shots=shots.filter(s=>s.t>0);
+ if(!queue.length&&!enemies.length){active=false;state.gold+=24+state.wave*3;empReadyV3=false;empTimeV3=0;if(state.wave===MAX){finish(true);return}persist();nextV3=6;betweenPausedV3=false;updateUI();toast('Hoàn thành đợt '+state.wave+' · +'+(24+state.wave*3)+' G');beep(660,.14)}
+};
+const baseFinishV3=finish;finish=function(win){nextV3=null;empReadyV3=false;empTimeV3=0;baseFinishV3(win)};
+function resetV3(){let mode=state.mode;state=fresh();state.mode=mode;active=false;paused=false;nextV3=null;betweenPausedV3=false;empReadyV3=false;empTimeV3=0;bossBannerTimeV3=0;selectedPad=-1;selection='gun';speed=1;queue=[];enemies=[];shots=[];persist();updateUI();toast('Căn cứ đã sẵn sàng')}
+confirmReset=function(){modal('Bắt đầu chiến dịch mới?','<p>Trận hiện tại sẽ được làm lại. Có thể chọn độ khó trước đợt 1.</p>',[{label:'Hủy'},{label:'Chơi lại',primary:true,fn:resetV3}])};$('reset').onclick=confirmReset;
+showEnd=function(){let win=state.result==='win';modal(win?'CHIẾN DỊCH HOÀN TẤT':'PHÒNG TUYẾN THẤT THỦ','<p>'+selectedModeV3().name+' · Đợt '+state.wave+'/'+MAX+' · Hạ gục '+state.kills+' · Căn cứ '+state.hp+'/20</p><p>'+(win?'OMEGA đã bị tiêu diệt.':'Thử đổi đội hình, ưu tiên mục tiêu và dùng EMP đúng lúc.')+'</p>',[{label:'Xem bản đồ'},{label:'Chơi lại',primary:true,fn:resetV3}])};
+const uiBaseV3=updateUI;
+updateUI=function(full=true){
+ uiBaseV3(full);
+ if(!active&&!state.result){let w=state.wave+1,q=waveQueue(w),boss=bossKeysV3[w/5-1];$('phase').textContent=nextV3===null?'Chuẩn bị · '+selectedModeV3().name:betweenPausedV3?'Đang nghỉ chiến thuật':'Đợt '+w+' sau '+Math.ceil(nextV3)+'s';$('start').textContent=nextV3===null?'Bắt đầu đợt '+w+' ▶':betweenPausedV3?'Tiếp tục đếm ngược ▶':'Tạm dừng đếm ngược Ⅱ';$('left').textContent=q.length+' địch';waveForecastV3.textContent=(boss?'⚠ '+bossInfoV3[boss].name+' · ':'ĐỢT '+w+' · ')+q.filter(t=>t==='tank').length+' giáp / '+q.filter(t=>t==='fly').length+' bay / '+q.filter(t=>t==='stealth').length+' ẩn';
+  if(nextV3!==null)$('progress').style.width=(100*(1-nextV3/6))+'%';
+ }else waveForecastV3.textContent=state.result?(state.result==='win'?'CHIẾN DỊCH HOÀN TẤT':'PHÒNG TUYẾN THẤT THỦ'):empTimeV3>0?'⚡ EMP ĐANG HOẠT ĐỘNG':bossBannerTimeV3>0?bossBannerV3:'ĐỢT '+state.wave+' / '+MAX+' · '+(paused?'TẠM DỪNG':'GIAO CHIẾN');
+ $('empV3').disabled=!active||paused||!empReadyV3||!!state.result;$('empV3').textContent=empTimeV3>0?'EMP '+Math.ceil(empTimeV3)+'s':empReadyV3?'⚡ EMP · Sẵn sàng':'⚡ EMP · Hết lượt';
+ $('modeV3').disabled=active||state.wave!==0||!!state.result;$('modeV3').textContent=selectedModeV3().name+(state.wave===0?' ↻':'');
+ let boss=enemies.find(e=>!e.dead&&isBossV3(e));bossHudV3.hidden=!boss;if(boss){let b=bossInfoV3[boss.type];bossHudV3.innerHTML='<b style="color:'+b.color+'">'+b.name+' · '+Math.max(0,Math.ceil(boss.hp))+'/'+boss.max+'</b>'+b.role+'<div class="bossMeterV3"><i style="width:'+Math.max(0,boss.hp/boss.max*100)+'%"></i></div>'+(boss.shieldMax?'<div class="bossMeterV3 bossShieldV3"><i style="width:'+Math.max(0,boss.shield/boss.shieldMax*100)+'%"></i></div>':'')}
+};
+$('help').onclick=()=>modal('AURA / SIEGE 3.0','<p>30 đợt · 6 boss · 3 độ khó. Sau đợt đầu, tự chuyển đợt sau 6 giây. Có thể tạm dừng để xây và nâng cấp.</p><ul><li>Chọn vũ khí, chạm vị trí + để xem tầm bắn, bấm Xây để xác nhận. Mỗi trụ có 5 cấp.</li><li>Chọn trụ đã xây để đổi ưu tiên mục tiêu: tiến xa, boss/mạnh, nhanh, máu thấp.</li><li>EMP: dùng một lần mỗi đợt, làm chậm địch trong 4 giây và giảm khiên đang có.</li><li>Radar phát hiện tàng hình, chỉ huy tăng tốc bắn; tên lửa chống bay, Railgun xuyên giáp.</li><li>Boss có khiên, gọi viện binh, gây nhiễu, tự sửa chữa và cuồng nộ. Chọn độ khó trước đợt 1.</li><li>V3 có tiến trình riêng; bản cũ không bị xóa.</li></ul>',[{label:'Đã hiểu',primary:true}]);
+// Terrain: richer colored industrial zones, cool steel, warm hazard stripes and blue power stations.
+const terrainCtxV3=terrain.getContext('2d');
+for(let j=0;j<65;j++){let x=rnd(j*17+401)*W,y=rnd(j*29+403)*H;if(distanceRouteV(x,y)<43||pads.some(p=>Math.hypot(p[0]-x,p[1]-y)<37))continue;let c=terrainCtxV3,ww=12+rnd(j+10)*19,hh=8+rnd(j+20)*15;let col=['#4b7482','#90794b','#4c806f','#626a91'][j%4];rectV(c,x+3,y+4,ww,hh,'#08172088');rectV(c,x,y,ww,hh,col,'#a1bac1');rectV(c,x+2,y+2,ww-4,hh-4,'#243d49');for(let k=4;k<ww-2;k+=5)rectV(c,x+k,y+3,2,hh-6,col);diskV(c,x+ww-3,y+3,1.5,['#66dfef','#ffcc69','#6aefad','#c7a4ff'][j%4])}
+for(let p of pads){diskV(terrainCtxV3,p[0],p[1],25,null,'#83b3bd');for(let j=0;j<4;j++){let a=j*Math.PI/2+.5;diskV(terrainCtxV3,p[0]+Math.cos(a)*23,p[1]+Math.sin(a)*23,1.7,'#efc16c')}}
+const paintBaseV3=paintV;
+paintV=function(c,type,ang=0,level=1,kick=0,clock=0){
+ paintBaseV3(c,type,ang,level,kick,clock);
+ let accent=types[type].color;c.save();c.rotate(ang);
+ // Military-industrial plating, bolts, vents and unmistakable status strips.
+ for(let side of [-1,1]){let y=side*11;rectV(c,-15,y-2,8,4,'#1f2d37','#819aa2');for(let j=0;j<3;j++)rectV(c,-14+j*2,y-1,1,2,'#98b2ba');diskV(c,-15,side*7,1.25,'#d6e1dd');lineV(c,[[-12,y+side],[4,y+side]],accent+'a0',1.2)}
+ if(level>=3){for(let side of [-1,1]){rectV(c,-10,side*17-2,15,4,'#405968','#a6c1cd');rectV(c,-7,side*17-1,9,2,accent)}}
+ if(level>=5){diskV(c,-14,0,4,'#172c3a',accent);diskV(c,-14,0,2,accent)}
+ c.restore()
+};
+document.querySelectorAll('.tower').forEach(el=>{let ic=el.querySelector('canvas');if(ic){let c=ic.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,ic.width,ic.height);c.translate(43,38);c.scale(1.25,1.25);paintV(c,el.dataset.type,-.55,1,0,.5)}});
+const enemyBaseV3=enemyV;
+enemyV=function(e){
+ if(!isBossV3(e)){enemyBaseV3(e);return}
+ let p=position(e.d),b=bossInfoV3[e.type],r=b.r,c=ctx;c.save();c.translate(p.x,p.y);c.rotate(p.angle);
+ diskV(c,5,7,r+5,'#07121b99');
+ for(let side of [-1,1]){let y=side*r-5;rectV(c,-r-6,y,r*2+12,10,'#101d25','#7796a7');for(let j=-r-4;j<r+4;j+=6)rectV(c,j,y+1,3,8,'#5a7080')}
+ polyV(c,[[-r,-r*.72],[r*.55,-r*.82],[r+5,-r*.35],[r+5,r*.35],[r*.55,r*.82],[-r,r*.72]],e.flash?'#e8fbff':metalV(c,-r,2*r,b.color,'#263c4c'),'#c5e4e8');
+ rectV(c,-r+4,-r*.49,12,r*.98,'#263642',b.color);for(let j=0;j<5;j++)rectV(c,-r+6,-r*.37+j*r*.18,8,2,b.color);
+ if(e.type==='boss_swarm'||e.type==='boss_omega'){for(let j=0;j<3;j++)for(let k=0;k<2;k++)diskV(c,-4+j*9,-6+k*12,4,'#131e29',b.color)}
+ else if(e.type==='boss_jam'){for(let j=-1;j<=1;j++){lineV(c,[[-3,j*9],[r-5,j*9]],'#d0e6ed',3);diskV(c,r-5,j*9,3,b.color)}}
+ else if(e.type==='boss_repair'){rectV(c,-5,-11,19,22,'#214d42',b.color);lineV(c,[[0,0],[12,0]],'#dcfff1',3);lineV(c,[[6,-6],[6,6]],'#dcfff1',3)}
+ else{diskV(c,0,0,r*.49,'#354b58',b.color);for(let y of [-5,3])rectV(c,0,y,r+11,5,'#9cb2ba',b.color)}
+ c.restore();if(e.shield>0){diskV(c,p.x,p.y,r+8,'#5bcaff14','#74d8ff');diskV(c,p.x,p.y,r+11,null,'#74d8ff77')}
+ if(e.jam>0)auraRing(p,125,'#b98bff',[4,6]);
+ if((e.type==='boss_rage'&&e.hp<e.max*.6)||(e.type==='boss_omega'&&e.hp<e.max*.35))diskV(c,p.x,p.y,r+7,null,'#ff725e');
+ c.save();c.translate(p.x,p.y);if(portraitV)c.rotate(-Math.PI/2);rectV(c,-r-3,-r-14,r*2+6,5,'#10202e');rectV(c,-r-3,-r-14,(r*2+6)*Math.max(0,e.hp/e.max),5,b.color);c.fillStyle='#fff4de';c.font='bold 9px monospace';c.textAlign='center';c.fillText(b.name.split(' ')[1],0,-r-18);c.restore()
+};
+const oldDrawV3=draw;
+draw=function(){oldDrawV3();if(selectedPad<0||state.towers[selectedPad]||state.result)return;
+ ctx.save();if(portraitV)ctx.setTransform(0,1,-1.25,0,600,0);
+ let p=pads[selectedPad],t={type:selection,level:1},s=statAtV3(t,selectedPad),col=types[selection].color;
+ ctx.setLineDash([7,4]);circle(p[0],p[1],supportTypes.includes(selection)?auraRadius(t):s.range,col+'1c',col,2);ctx.setLineDash([]);circle(p[0],p[1],27,null,col,2);
+ ctx.translate(p[0],p[1]);ctx.globalAlpha=.82;paintV(ctx,selection,0,1,0,performance.now()/1000);ctx.restore()
+};
+if(selectedPad<0&&!state.towers.every(Boolean)&&!state.result)selectedPad=state.towers.findIndex(t=>!t);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&nextV3!==null){betweenPausedV3=true;updateUI(false)}});
+
 /* iOS WebKit fallback for incidental pinch gestures inside the game only. */
 let blockGameGestureV201=false;
 document.addEventListener('gesturestart',function(e){
@@ -203,7 +367,7 @@ document.addEventListener('gestureend',function(e){
 },{passive:false,capture:true});
 document.querySelector('.app').addEventListener('dblclick',function(e){if(e.cancelable)e.preventDefault()},{passive:false});
 
-let last=performance.now(),uiTimer=0,oldGold=state.gold;function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(active&&!paused){for(let i=0;i<speed;i++)step(dt);}draw();uiTimer+=dt;if(uiTimer>.12){uiTimer=0;let changed=oldGold!==state.gold;oldGold=state.gold;updateUI(changed);}requestAnimationFrame(loop);}updateUI();requestAnimationFrame(loop);
+let last=performance.now(),uiTimer=0,oldGold=state.gold;function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(active&&!paused){for(let i=0;i<speed;i++)step(dt);}advanceAutoV3(dt);draw();uiTimer+=dt;if(uiTimer>.12){uiTimer=0;let changed=oldGold!==state.gold;oldGold=state.gold;updateUI(changed);}requestAnimationFrame(loop);}updateUI();requestAnimationFrame(loop);
 if(restored&&!state.result&&state.wave>0)toast('Đã tải tiến trình đợt '+state.wave);else if(!restored)toast('Chọn trụ và xây trước đợt đầu tiên.');if(state.result)showEnd();
 if('serviceWorker'in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>
