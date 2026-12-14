@@ -189,7 +189,7 @@ $('help').onclick=()=>modal('IRON SIEGE / COMBAT 2.0','<p>Chọn vũ khí trên 
 
 
 // V3.0: SIEGE PROTOCOL. All combat art/audio are generated locally.
-const modesV3=[{name:'Tân binh',hp:.80,speed:.94},{name:'Chiến binh',hp:1,speed:1},{name:'Ác mộng',hp:1.38,speed:1.10}];
+const modesV3=[{name:'Tân binh',hp:.80,speed:.94},{name:'Chiến binh',hp:1,speed:1},{name:'Ác mộng',hp:1.75,speed:1.18}];
 const bossInfoV3={
  boss:{name:'B-05 BASTION',role:'Giáp khiên hạng nặng',hp:1050,speed:36,reward:95,r:24,color:'#f4b44e',leak:5,shield:430},
  boss_swarm:{name:'B-10 HIVE',role:'Triệu hồi đội hộ tống',hp:1650,speed:40,reward:130,r:25,color:'#dd82ff',leak:5},
@@ -236,7 +236,7 @@ const abilityV3=document.createElement('div');abilityV3.className='abilityV3';ab
 $('details').after(abilityV3);
 const bossHudV3=document.createElement('div');bossHudV3.className='bossHudV3';bossHudV3.hidden=true;document.querySelector('.board').append(bossHudV3);
 const waveForecastV3=document.createElement('div');waveForecastV3.className='forecastV3';document.querySelector('.board').append(waveForecastV3);
-const titleV3=document.querySelector('.brand small');titleV3.textContent='AURA // SIEGE 3.0';
+const titleV3=document.querySelector('.brand small');titleV3.textContent='AURA // SIEGE 3.0.1';
 const tagV3=document.querySelector('.board-tag');tagV3.textContent='SECTOR 01 · OPERATION IRON';
 const cssV3=document.createElement('style');cssV3.textContent=
 ':root{--bg:#0b141d;--panel:#162631;--edge:#426073;--text:#eef4fa;--muted:#abc2d4;--mint:#76e8bc;--gold:#ffcf70;--red:#ff6f79}body{background:radial-gradient(ellipse at top,#20394d,#0b1219 75%)}.logo{background:#293a4a;border-color:#88b6cd;color:#ffd77c}.brand small{color:#ffd17c}.stat{background:#172734;border-color:#385769}.stat.life strong{color:#71f2a5}.stat:nth-child(3) strong{color:#8fceff}.stat:nth-child(4) strong{color:#ceafff}.top-actions button{background:#203342;border-color:#456175}.panel{background:linear-gradient(160deg,#243843,#14232c);border-color:#4a6a7b}.board{background:#12232b;border-color:#4b8294}.board-tag{background:#10232bdc;color:#a9e1f1}.tower{border-color:color-mix(in srgb,var(--weapon) 35%,#273541);background:linear-gradient(145deg,color-mix(in srgb,var(--weapon) 15%,#243641),#17252f);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--weapon) 55%,#243641)}.tower.chosen{border-color:var(--weapon);background:linear-gradient(145deg,color-mix(in srgb,var(--weapon) 25%,#223341),#1a2832);box-shadow:inset 0 -2px var(--weapon)}.tower .price{color:#ffcf70}.details{background:#14232e;border-color:#426477}.details p{color:#bfd0de}.detail-actions button,.control .speed,.abilityV3 button{background:#294458;border-color:#537184}.detail-actions .constructV3{background:#286f60;border-color:#65dcac;color:#e8fff7}.primary{background:linear-gradient(120deg,#75e5bd,#49b8b6);border-color:#9bf4d8;color:#082a29}.aura-toggle{background:#302d43;border-color:#a78cdd;color:#dac7ff}.bar{background:#29434d}.bar i{background:#68dcba}.abilityV3{display:flex;gap:4px;flex:none}.abilityV3 button{font-size:10px;min-height:27px;flex:1;border-radius:4px;padding:2px 4px;white-space:nowrap}.abilityV3 button:first-child{color:#94ddff;border-color:#5da5d2}.abilityV3 button:last-child{color:#ffc96e}.bossHudV3{position:absolute;top:6px;right:6px;max-width:60%;width:230px;border:1px solid #e7a8b1;background:#161c2de8;padding:5px 6px;border-radius:5px;pointer-events:none;font:700 10px system-ui;z-index:3;color:#fff}.bossHudV3[hidden]{display:none}.bossHudV3 b{font-size:11px;display:block}.bossMeterV3{height:5px;background:#3e3f52;margin-top:3px;border-radius:2px;overflow:hidden}.bossMeterV3 i{display:block;height:100%;background:#ff6d83}.bossShieldV3 i{background:#58caff}.forecastV3{position:absolute;bottom:5px;left:5px;max-width:95%;background:#10202ddd;border:1px solid #3d6076;color:#c3e6f5;font-size:10px;font-weight:700;border-radius:3px;padding:4px 6px;pointer-events:none;z-index:2}.modal{background:#203542;border-color:#6e9bb1}.modal .primary{background:#75e5bd}.modal h2{color:#ffd17c}.toast{background:#162633eb;border-color:#7eabbc}.status{font-size:10px}.top-actions button{min-height:32px}@media(orientation:landscape) and (max-height:430px){.panel{overflow:auto}.abilityV3 button{min-height:23px;font-size:9px}.detail-actions button{font-size:9px;min-height:23px}.bossHudV3{max-width:55%}.forecastV3{font-size:9px}.tower{min-height:36px}}';
@@ -244,14 +244,14 @@ document.head.append(cssV3);
 waveQueue=function(w){
  if(w<1||w>MAX)return [];
  let q=[],n=7+Math.floor(w*1.65);
- for(let i=0;i<n;i++){let t='drone';if(w>=2&&i%4===1)t='runner';if(w>=3&&i%6===3)t='tank';if(w>=5&&i%7===2)t='fly';if(w>=6&&i%11===5)t='repair';if(w>=7&&i%9===6)t='stealth';if(w>=17&&i%5===0)t='tank';if(w>=21&&i%8===4)t='fly';q.push(t)}
+ for(let i=0;i<n;i++){let t='drone';if(w>=2&&i%4===1)t='runner';if(w>=3&&i%6===3)t='tank';if(w>=5&&i%7===2)t='fly';if(w>=6&&i%11===5)t='repair';if(w>=7&&i%9===6)t='stealth';if(w>=17&&i%5===0)t='tank';if(w>=21&&i%8===4)t='fly';if(w>=23&&i%12===8)t='repair';if(w>=26&&i%10===7)t='stealth';q.push(t)}
  if(w%5===0)q.splice(Math.floor(q.length*.42),0,bossKeysV3[w/5-1]);
  return q
 };
 spawn=function(type){
  let b=enemyTypes[type],mode=selectedModeV3(),boss=!!bossInfoV3[type];
  let scale=boss?1+.015*(state.wave-5):1+.112*(state.wave-1)+.006*(state.wave-1)**2;
- let hp=Math.round(b.hp*scale*mode.hp),shield=Math.round((b.shield||0)*mode.hp);
+ let pressure=state.mode===0?1:1+Math.max(0,state.wave-10)*.035;let hp=Math.round(b.hp*scale*mode.hp*pressure),shield=Math.round((b.shield||0)*mode.hp*pressure);
  let e={type,d:0,hp,max:hp,shield,shieldMax:shield,slow:0,flash:0,dead:false,age:0,phase:0,jam:0,skill:8};
  enemies.push(e);spawned++;
  if(boss){bossBannerV3=b.name+' · '+b.role;bossBannerTimeV3=4;toast(b.name+' đang tiếp cận!');beep(135,.32,.10)}
@@ -286,9 +286,9 @@ $('empV3').onclick=()=>{if(!active||paused||!empReadyV3||state.result)return;emp
 $('modeV3').onclick=()=>{if(!active&&state.wave===0&&!state.result){state.mode=(state.mode+1)%modesV3.length;checkpoint();updateUI(false)}};
 step=function(dt){
  if(!active||paused)return;empTimeV3=Math.max(0,empTimeV3-dt);spawnTimer-=dt;
- if(queue.length&&spawnTimer<=0){spawn(queue.shift());spawnTimer+=Math.max(.28,.88-state.wave*.019)}
+ if(queue.length&&spawnTimer<=0){spawn(queue.shift());spawnTimer+=Math.max(.20,.88-state.wave*.019)/(state.mode===2?1.22:state.mode===1&&state.wave>15?1.12:1)}
  bossSkillsV3(dt);applyAura(dt);
- for(let e of enemies){if(e.dead)continue;e.flash=Math.max(0,e.flash-dt);e.slow=Math.max(0,e.slow-dt);e.d+=enemyTypes[e.type].speed*dt*enemySpeedMultiplier(e);if(e.d>=totalLen-78){state.hp=Math.max(0,state.hp-enemyTypes[e.type].leak);e.dead=true;beep(85,.13)}}
+ for(let e of enemies){if(e.dead)continue;e.flash=Math.max(0,e.flash-dt);e.slow=Math.max(0,e.slow-dt);e.d+=enemyTypes[e.type].speed*dt*enemySpeedMultiplier(e);if(e.d>=totalLen-78){state.hp=Math.max(0,state.hp-enemyTypes[e.type].leak);if(e.type==='boss_omega')state.hp=0;e.dead=true;beep(85,.13)}}
  if(state.hp<=0){finish(false);return}
  for(let i=0;i<state.towers.length;i++){let t=state.towers[i];if(!t||supportTypes.includes(t.type))continue;t.cd=Math.max(0,(t.cd||0)-dt);if(t.cd>0)continue;let s=statAtV3(t,i),p=pads[i],target=null,best=-Infinity;for(let e of enemies){if(e.dead||(e.type==='stealth'&&!e.revealed)||!canTarget(t,e))continue;let q=position(e.d),score=targetScoreV3(t,e);if(Math.hypot(q.x-p[0],q.y-p[1])<=s.range&&score>best){target=e;best=score}}if(target){fire(t,p,target,s);t.cd=s.interval}}
  enemies=enemies.filter(e=>!e.dead);shots.forEach(s=>s.t-=dt);shots=shots.filter(s=>s.t>0);
@@ -308,7 +308,7 @@ updateUI=function(full=true){
  $('modeV3').disabled=active||state.wave!==0||!!state.result;$('modeV3').textContent=selectedModeV3().name+(state.wave===0?' ↻':'');
  let boss=enemies.find(e=>!e.dead&&isBossV3(e));bossHudV3.hidden=!boss;if(boss){let b=bossInfoV3[boss.type];bossHudV3.innerHTML='<b style="color:'+b.color+'">'+b.name+' · '+Math.max(0,Math.ceil(boss.hp))+'/'+boss.max+'</b>'+b.role+'<div class="bossMeterV3"><i style="width:'+Math.max(0,boss.hp/boss.max*100)+'%"></i></div>'+(boss.shieldMax?'<div class="bossMeterV3 bossShieldV3"><i style="width:'+Math.max(0,boss.shield/boss.shieldMax*100)+'%"></i></div>':'')}
 };
-$('help').onclick=()=>modal('AURA / SIEGE 3.0','<p>30 đợt · 6 boss · 3 độ khó. Sau đợt đầu, tự chuyển đợt sau 6 giây. Có thể tạm dừng để xây và nâng cấp.</p><ul><li>Chọn vũ khí, chạm vị trí + để xem tầm bắn, bấm Xây để xác nhận. Mỗi trụ có 5 cấp.</li><li>Chọn trụ đã xây để đổi ưu tiên mục tiêu: tiến xa, boss/mạnh, nhanh, máu thấp.</li><li>EMP: dùng một lần mỗi đợt, làm chậm địch trong 4 giây và giảm khiên đang có.</li><li>Radar phát hiện tàng hình, chỉ huy tăng tốc bắn; tên lửa chống bay, Railgun xuyên giáp.</li><li>Boss có khiên, gọi viện binh, gây nhiễu, tự sửa chữa và cuồng nộ. Chọn độ khó trước đợt 1.</li><li>V3 có tiến trình riêng; bản cũ không bị xóa.</li></ul>',[{label:'Đã hiểu',primary:true}]);
+$('help').onclick=()=>modal('AURA / SIEGE 3.0','<p>30 đợt · 6 boss · 3 độ khó. Sau đợt đầu, tự chuyển đợt sau 6 giây. Có thể tạm dừng để xây và nâng cấp.</p><ul><li>Chọn vũ khí, chạm vị trí + để xem tầm bắn, bấm Xây để xác nhận. Mỗi trụ có 5 cấp.</li><li>Chọn trụ đã xây để đổi ưu tiên mục tiêu: tiến xa, boss/mạnh, nhanh, máu thấp.</li><li>EMP: dùng một lần mỗi đợt, làm chậm địch trong 4 giây và giảm khiên đang có.</li><li>Radar phát hiện tàng hình, chỉ huy tăng tốc bắn; tên lửa chống bay, Railgun xuyên giáp.</li><li>Boss có khiên, gọi viện binh, gây nhiễu, tự sửa chữa và cuồng nộ. Nếu OMEGA vượt phòng tuyến thì thua ngay. Chọn độ khó trước đợt 1.</li><li>V3 có tiến trình riêng; bản cũ không bị xóa.</li></ul>',[{label:'Đã hiểu',primary:true}]);
 // Terrain: richer colored industrial zones, cool steel, warm hazard stripes and blue power stations.
 const terrainCtxV3=terrain.getContext('2d');
 for(let j=0;j<65;j++){let x=rnd(j*17+401)*W,y=rnd(j*29+403)*H;if(distanceRouteV(x,y)<43||pads.some(p=>Math.hypot(p[0]-x,p[1]-y)<37))continue;let c=terrainCtxV3,ww=12+rnd(j+10)*19,hh=8+rnd(j+20)*15;let col=['#4b7482','#90794b','#4c806f','#626a91'][j%4];rectV(c,x+3,y+4,ww,hh,'#08172088');rectV(c,x,y,ww,hh,col,'#a1bac1');rectV(c,x+2,y+2,ww-4,hh-4,'#243d49');for(let k=4;k<ww-2;k+=5)rectV(c,x+k,y+3,2,hh-6,col);diskV(c,x+ww-3,y+3,1.5,['#66dfef','#ffcc69','#6aefad','#c7a4ff'][j%4])}
